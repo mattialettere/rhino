@@ -35,7 +35,7 @@ Tutti i file di Rhino 6, 7 e 8 risultano identici.
 | **B-rep** (polisuperfici, superfici tagliate) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | B-rep di Rhino 3: 🟠 D-005. File reali di Rhino 5 (MHD287, MHD278: 162 B-rep, 3172 facce con mesh di rendering): 0 differenze, vedi "File reali di terzi" |
 | Estrusioni (ON_Extrusion) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | |
 | **SubD** | 🟡 | 🟡 | 🟡 | ⬜ | hash geometrico e topologico SubD | 15 oggetti da file Rhino 7 e 8 |
-| **Mesh** | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati, attributi | Colori per vertice e normali non verificati a parte |
+| **Mesh** | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati, attributi | Colori per vertice non verificati a parte. File reale di Rhino 5 (lion face 25 mm pendant: 3 mesh, 1,17 milioni di facce): 0 differenze, normali e coordinate texture conservate |
 | Punti e nuvole di punti | 🟡 | 🟡 | 🟡 | ⬜ | come curve | |
 | **Blocchi** (definizioni e istanze) | 🟡 | 🟡 | 🟡 | ⬜ | definizione: nome, tipo, numero oggetti; istanza: bytes | Un solo file d'esempio (Rhino 4). Blocchi collegati e annidati non testati |
 | **Livelli** | 🟡 | 🟡 | 🟡 | ⬜ | percorso completo, colore, colore di stampa, spessore di stampa, visibile, bloccato, tipo di linea | Colori per viewport e sezioni non confrontati |
@@ -94,6 +94,13 @@ Prove fatte (Linux, build di sviluppo):
 | Salvataggio da `kurva3d` (SaveAs nella finestra) e da `cad-console`, poi `3dm-roundtrip --compare` con l'originale | ✔ 0 differenze; un secondo giro sul file salvato da kurva3d: 0 differenze |
 | Controllo indipendente con rhino3dm (libreria Python di McNeel) su originale e copia Rhino 8 | ✔ stessi conteggi di oggetti, facce, mesh di rendering, modalita' (nascosto/definizione di blocco), livelli, materiali, blocchi, viste, unita' |
 | Apertura in `kurva3d` (Xvfb): Wireframe, Ombreggiato, Renderizzato | ✔ nessun errore; anelli, pietre e istanze dei blocchi visibili nelle quattro viste. Su Windows mattia li ha aperti e renderizzati senza blocchi |
+
+Terzo file, **lion face 25 mm pendant.3dm** (ciondolo, anche questo Rhino 5, archivio 50):
+1 B-rep e 3 **mesh** chiuse e valide (578.588 + 2 × 294.802 facce, con normali e
+coordinate texture, senza colori per vertice), 33 livelli. Andata e ritorno: 0 differenze;
+rhino3dm conferma stessi vertici, facce, normali e coordinate texture nella copia Rhino 8.
+Aperto in `kurva3d` in Ombreggiato e Renderizzato senza errori; su Windows mattia lo ha
+usato senza problemi.
 
 Cosa resta da fare: aprire in Rhino 8 reale i file salvati da Kurva3D (manca Rhino 8
 qui) e provare file **salvati da Rhino 8** con SubD, mesh, annotazioni, blocchi
