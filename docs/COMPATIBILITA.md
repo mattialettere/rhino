@@ -1,6 +1,6 @@
 # Matrice di compatibilità con Rhino 8
 
-Ultimo aggiornamento: 19/11/2026 · openNURBS v8.35.26251.13001
+Ultimo aggiornamento: 12/12/2026 · openNURBS v8.35.26251.13001
 
 ## Legenda
 
@@ -32,7 +32,7 @@ Tutti i file di Rhino 6, 7 e 8 risultano identici.
 |---|---|---|---|---|---|---|
 | **NURBS**: curve (NURBS, linee, archi, polilinee, policurve) | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati, bounding box, attributi | Policurve di Rhino 1: 🟠 D-004 |
 | **NURBS**: superfici (NURBS, rivoluzione, piane) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | |
-| **B-rep** (polisuperfici, superfici tagliate) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | B-rep di Rhino 3: 🟠 D-005 |
+| **B-rep** (polisuperfici, superfici tagliate) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | B-rep di Rhino 3: 🟠 D-005. File reali di Rhino 5 (MHD287, MHD278: 162 B-rep, 3172 facce con mesh di rendering): 0 differenze, vedi "File reali di terzi" |
 | Estrusioni (ON_Extrusion) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | |
 | **SubD** | 🟡 | 🟡 | 🟡 | ⬜ | hash geometrico e topologico SubD | 15 oggetti da file Rhino 7 e 8 |
 | **Mesh** | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati, attributi | Colori per vertice e normali non verificati a parte |
@@ -58,6 +58,47 @@ Tutti i file di Rhino 6, 7 e 8 risultano identici.
 | Render content (materiali, ambienti, texture di Rhino 8) | 🟡 | 🟡 | 🟡 | ⬜ | tipo, nome, XML (attributi in ordine) | 3 file d'esempio di Rhino 4, 5, 7 (D-068) |
 | Gruppi, colore e spessore di stampa degli oggetti, spazio pagina | 🟡 | 🟡 | 🟡 | ⬜ | per oggetto | |
 | Sole, piano di terra, cielo | 🟡 | 🟡 | 🟡 | ⬜ | acceso, azimut, altezza, quota | |
+
+## File reali di terzi (12/12/2026)
+
+Due modelli di gioielleria scaricati da internet da mattia, **MHD287.3dm** (25,5 MB)
+e **MHD278.3dm** (29,8 MB). Licenza ignota: i file **non** sono nel repository, qui
+c'e' solo il nome. Per ripetere la prova: `cmake -DKURVA3D_REAL_3DM_DIR=<cartella>`
+crea un test `real_<nome>` per ogni .3dm della cartella.
+
+Attenzione: nonostante la provenienza, **sono file di Rhino 5** (archivio 50, creati da
+"Rhinoceros 5.0 - Asian Corporate", openNURBS 201406175), non di Rhino 8. Valgono
+quindi come prova di lettura di file Rhino 5 reali e di scrittura in formato Rhino 8,
+**non** come test incrociato con Rhino 8: nessuna voce passa a ✅.
+
+| Contenuto | MHD287 | MHD278 |
+|---|---|---|
+| B-rep (polisuperfici) | 150 (810 facce, 645 con mesh di rendering salvata) | 12 (2362 facce, 2361 con mesh di rendering) |
+| Curve NURBS | 1 | 0 |
+| Blocchi | 1 definizione statica ("Diamond_Round", 1 B-rep) e 52 istanze | 1 definizione statica ("Diamond_Round") e 94 istanze |
+| Livelli | 34 (non annidati) | 34 |
+| Materiali / render content | 40 / 238 | 32 / 784 |
+| Tipi di linea, gruppi, stili di quota, motivi retino | 5, 2, 1, 1 | 0, 0, 2, 1 |
+| Mappature texture | 1 | 1 |
+| Record di cronologia di Rhino | 14 | 0 |
+| Oggetti nascosti | 29 | 1 |
+| Unita', tolleranza | mm, 0,001 | mm, 0,001 |
+| Assenti | SubD, mesh, annotazioni, texture/immagini, file incorporati | come MHD287 |
+
+Prove fatte (Linux, build di sviluppo):
+
+| Prova | Risultato |
+|---|---|
+| `3dm-info`: lettura e inventario | ✔ letti senza errori in 0,25 s e 0,5 s; nessun B-rep non valido (`ON_Brep::IsValid`) |
+| `3dm-roundtrip`: lettura → salvataggio Rhino 8 → rilettura → `ModelCompare` | ✔ 0 differenze (203 e 106 oggetti), file scritti come Rhino 8 (archivio 80) |
+| Salvataggio da `kurva3d` (SaveAs nella finestra) e da `cad-console`, poi `3dm-roundtrip --compare` con l'originale | ✔ 0 differenze; un secondo giro sul file salvato da kurva3d: 0 differenze |
+| Controllo indipendente con rhino3dm (libreria Python di McNeel) su originale e copia Rhino 8 | ✔ stessi conteggi di oggetti, facce, mesh di rendering, modalita' (nascosto/definizione di blocco), livelli, materiali, blocchi, viste, unita' |
+| Apertura in `kurva3d` (Xvfb): Wireframe, Ombreggiato, Renderizzato | ✔ nessun errore; anelli, pietre e istanze dei blocchi visibili nelle quattro viste. Su Windows mattia li ha aperti e renderizzati senza blocchi |
+
+Cosa resta da fare: aprire in Rhino 8 reale i file salvati da Kurva3D (manca Rhino 8
+qui) e provare file **salvati da Rhino 8** con SubD, mesh, annotazioni, blocchi
+annidati e materiali PBR. Il confronto non controlla ancora le viste delle finestre
+(D-007), quindi la conservazione delle viste e' stata controllata solo nel numero (4).
 
 ## Interfaccia e comandi
 

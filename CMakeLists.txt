@@ -294,6 +294,18 @@ foreach(f ${_user_3dm})
     COMMAND 3dm-roundtrip ${f} ${CMAKE_BINARY_DIR}/roundtrip_out/rhino8_${_n}.3dm)
 endforeach()
 
+# File reali di terzi (licenza ignota: NON vanno nel repository). Per provarli:
+# cmake -DKURVA3D_REAL_3DM_DIR=/percorso/cartella -> un test real_<nome> per file.
+set(KURVA3D_REAL_3DM_DIR "" CACHE PATH "Cartella con file .3dm reali da provare (fuori dal repository)")
+if(KURVA3D_REAL_3DM_DIR)
+  file(GLOB _real_3dm "${KURVA3D_REAL_3DM_DIR}/*.3dm")
+  foreach(f ${_real_3dm})
+    get_filename_component(_n ${f} NAME_WE)
+    add_test(NAME real_${_n}
+      COMMAND 3dm-roundtrip ${f} ${CMAKE_BINARY_DIR}/roundtrip_out/real_${_n}.3dm)
+  endforeach()
+endif()
+
 # File di prova per Rhino 8 (tests/rhino8_check/*.txt): ogni script di comandi crea un
 # .3dm in build/rhino8_check, che viene riletto e confrontato. Gli stessi file vanno
 # aperti in Rhino 8 reale (vedi tests/rhino8_check/LEGGIMI.md).
