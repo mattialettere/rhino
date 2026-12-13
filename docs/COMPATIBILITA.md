@@ -41,7 +41,7 @@ Tutti i file di Rhino 6, 7 e 8 risultano identici.
 | Punti e nuvole di punti | 🟡 | 🟡 | 🟡 | 🟢 | come curve | File di Rhino 8 di McNeel: 8 punti, 1 nuvola. |
 | **Blocchi** (definizioni e istanze) | 🟡 | 🟡 | 🟡 | 🟢 | definizione: nome, tipo, numero oggetti; istanza: bytes | Un solo file d'esempio (Rhino 4). Blocchi collegati e annidati non testati. File di Rhino 8 di McNeel: 2 definizioni, 4 istanze; non annidati, non collegati. |
 | **Livelli** | 🟡 | 🟡 | 🟡 | 🟢 | percorso completo, colore, colore di stampa, spessore di stampa, visibile, bloccato, tipo di linea | Colori per viewport e sezioni non confrontati. File di Rhino 8 di McNeel: livelli dei 12 file. |
-| **Materiali** | 🟡 | 🟡 | 🟡 | 🟢 | nome, diffuso, speculare, lucentezza, trasparenza, riflettivita', IOR, emissione, valori PBR, texture, collegamento al render content | Render content di Rhino 8 (0.10): conservati e confrontati (tipo, nome, XML); i materiali modificati in Kurva3D aggiornano il render content collegato (test "Render content", D-068). Materiali PBR creati da Kurva3D (SetMaterial PBR=Yes, 0.15): metallo, rugosita' e colore base riletti identici (test "SetMaterial_PBR"). Nessun file d'esempio con materiali PBR di Rhino: servono file di Rhino 8 reale. Texture di Kurva3D (0.8): materiale ON_Material con texture bitmap, immagine incorporata (ON_EmbeddedFile), mappatura (ON_TextureMapping) sul canale 1 degli attributi: salvataggio e rilettura testati tra Kurva3D e openNURBS (test "Texture"); **non ancora aperti in Rhino 8 reale** (da verificare: Rhino crea un materiale personalizzato dal materiale semplice e legge la mappatura associata all'id ON_UniversalRenderEngineId). File di Rhino 8 di McNeel: materiali semplici e render content; nessun PBR. |
+| **Materiali** | 🟡 | 🟡 | 🟡 | 🟢 | nome, diffuso, speculare, lucentezza, trasparenza, riflettivita', IOR, emissione, valori PBR, texture, collegamento al render content | Render content di Rhino 8 (0.10): conservati e confrontati (tipo, nome, XML); i materiali modificati in Kurva3D aggiornano il render content collegato (test "Render content", D-068). Materiali PBR creati da Kurva3D (SetMaterial PBR=Yes, 0.15): metallo, rugosita' e colore base riletti identici (test "SetMaterial_PBR"). Nessun file d'esempio con materiali PBR di Rhino: servono file di Rhino 8 reale. Texture di Kurva3D (0.8): materiale ON_Material con texture bitmap, immagine incorporata (ON_EmbeddedFile), mappatura (ON_TextureMapping) sul canale 1 degli attributi: salvataggio e rilettura testati tra Kurva3D e openNURBS (test "Texture"); **non ancora aperti in Rhino 8 reale** (da verificare: Rhino crea un materiale personalizzato dal materiale semplice e legge la mappatura associata all'id ON_UniversalRenderEngineId). File di Rhino 8 di McNeel: materiali semplici, render content e PBR (RenderContent.3dm). |
 | **Annotazioni** (testo, quote, leader, punti di testo) | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati | Quote di Rhino 4/5: 🟠 D-006. Creazione con Text, Dim*, Leader, Centermark: testata (salva e rilegge identico), disegno nelle viste semplificato D-028. File di Rhino 8 di McNeel: solo 2 testi e 1 punto di testo letti identici (🟢 parziale); quote, direttrici e retini di Rhino 8 non provati. |
 | Stili di quota | 🟡 | 🟡 | 🟡 | 🟢 | nome, altezza testo, frecce, scala | Solo alcuni campi. File di Rhino 8 di McNeel: 4 stili (tabella). |
 | Retini e motivi retino | 🟡 | 🟡 | 🟡 | ⬜ | bytes / nome | |
@@ -88,6 +88,26 @@ Versione controllata nell'intestazione di ogni file: **12 file di Rhino 8**
 | textEntities_r8 | 2 testi, 1 punto di testo | 0 | 0 | ✔ dopo la correzione dello Zoom estensione (vedi sotto) |
 
 Anche i 3 file di Rhino 9 e test_in si leggono e tornano con 0 differenze.
+
+**Secondo giro (13/12/2026, sera)**, alla ricerca di quote, retini, blocchi annidati,
+materiali PBR e tavole di Rhino 8. Fonti: `mcneel/rhino-developer-samples` (licenza
+MIT, commit c5b21f0; 27 file .3dm, di cui 18 di Rhino 8) e i 3 file `V8` di openNURBS
+(gia' nei test automatici). Tutti: 0 differenze in andata e ritorno.
+
+| Richiesta | Trovato in un file di Rhino 8 ufficiale? | Esito |
+|---|---|---|
+| Materiali PBR | si': `RenderContent.3dm` (materiali "Physically Based" e "Metal" di Rhino 8) e `fileWithMaterial.3dm` (PBR scritto da rhino3dm, non da Rhino) | 🟢 colore base, metallo e rugosita' identici dopo il salvataggio (controllo con rhino3dm); render content conservati; nella vista Renderizzato di kurva3d i colori PBR sono quelli giusti (viola e rosso metallico) |
+| Retini | si': `v8_selective_clipping.3dm` (3 retini con motivo, Rhino 8) | 🟢 0 differenze; visibili in kurva3d. Il file usa anche il **taglio selettivo** di Rhino 8, che kurva3d non applica (D-084) |
+| Quote e direttrici | **no**: nessun file di Rhino 8 di McNeel contiene quote o direttrici | ⬜ non verificato |
+| Blocchi annidati | **no**: i blocchi dei file di Rhino 8 sono a un livello | ⬜ non verificato |
+| Tavole (layout) | **no**: l'unico file con tavole (`layouts.3dm`) e' di Rhino 9 | ⬜ non verificato per Rhino 8 (il file di Rhino 9 si legge con 0 differenze) |
+
+Altre fonti controllate senza file utili: `opennurbs` (ramo principale), `compute.rhino3d`,
+`Rhino.Testing`, `rhino.inside`, rami `8.x` di `rhino3dm` e `8` di `rhino-developer-samples`.
+Il forum di McNeel e i modelli d'esempio di rhino3d.com non sono raggiungibili da qui.
+Per quote, blocchi annidati e tavole serve un file salvato da Rhino 8: la via piu'
+semplice e' la versione di valutazione gratuita di Rhino 8 per Windows con gli script di
+`tests/rhino8_check/` (vedi il LEGGIMI della cartella).
 
 Problemi trovati e corretti in questa prova:
 - lo strumento di confronto (`ModelCompare`, `3dm-info`) non guardava la tabella delle
