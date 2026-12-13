@@ -37,6 +37,9 @@ std::string GeometryHash(const ON_Geometry& g) {
   // ON_Brep salva in archivio un valore in cache "e' solido?" (0 = non
   // calcolato): lo calcoliamo sempre, cosi' la cache non conta nel confronto.
   if (const ON_Brep* b = ON_Brep::Cast(copy.get())) (void)b->IsSolid();
+  // ON_Light salva anche la propria posizione nella tabella delle luci
+  // (m_light_index): e' un dato di runtime che cambia tra memoria e rilettura.
+  if (ON_Light* l = ON_Light::Cast(copy.get())) l->m_light_index = 0;
   ON_Write3dmBufferArchive ar(0, 0, 80, ON::Version());
   if (!ar.WriteObject(*copy)) return "errore-serializzazione";
   ON_SHA1 sha;
@@ -145,7 +148,10 @@ std::string UserStrings(const ON_Object& o) {
 
 std::map<std::string, ObjectSnapshot> CollectObjects(const ONX_Model& m) {
   std::map<std::string, ObjectSnapshot> out;
-  ONX_ModelComponentIterator it(m, ON_ModelComponent::Type::ModelGeometry);
+  // Le luci di Rhino stanno in una tabella a parte (RenderLight), non tra gli
+  // oggetti geometrici: vanno confrontate anche loro.
+  for (auto type : {ON_ModelComponent::Type::ModelGeometry, ON_ModelComponent::Type::RenderLight}) {
+  ONX_ModelComponentIterator it(m, type);
   for (const ON_ModelComponent* c = it.FirstComponent(); c; c = it.NextComponent()) {
     const auto* mgc = ON_ModelGeometryComponent::Cast(c);
     if (!mgc) continue;
@@ -197,6 +203,7 @@ std::map<std::string, ObjectSnapshot> CollectObjects(const ONX_Model& m) {
       k.space = at->m_space == ON::page_space ? "pagina:" + IdStr(at->m_viewport_id) : "modello";
     }
     out[IdStr(id)] = k;
+  }
   }
   return out;
 }

@@ -1,6 +1,6 @@
 # Matrice di compatibilità con Rhino 8
 
-Ultimo aggiornamento: 12/12/2026 · openNURBS v8.35.26251.13001
+Ultimo aggiornamento: 13/12/2026 · openNURBS v8.35.26251.13001
 
 ## Legenda
 
@@ -9,9 +9,11 @@ Ultimo aggiornamento: 12/12/2026 · openNURBS v8.35.26251.13001
 | ⬜ Non verificato | Nessun test ancora |
 | 🟡 Andata/ritorno OK | Letto, salvato come Rhino 8, riletto e confrontato senza differenze dal nostro strumento, **sui file d'esempio di openNURBS**. Non è ancora compatibilità |
 | 🟠 Differenze note | Il confronto trova differenze: vedi [DIFFERENZE.md](DIFFERENZE.md) |
+| 🟢 Letto da Rhino 8 reale | File **salvati da Rhino 8 vero** (archivio 80, fonte ufficiale McNeel) letti, salvati da Kurva3D come Rhino 8, riletti e confrontati senza differenze. Manca ancora l'altra metà: aprire in Rhino 8 i file scritti da Kurva3D |
 | ✅ Verificato con Rhino 8 | Test incrociato: file di Rhino 8 → nostro programma → riaperto in Rhino 8 senza differenze, **e** file creato da noi aperto correttamente in Rhino 8 |
 
-**Nessuna categoria è ancora ✅.** Per arrivarci servono file salvati da Rhino 8
+**Nessuna categoria è ancora ✅.** Dal 13/12/2026 diverse categorie sono 🟢 (vedi
+"File di Rhino 8 ufficiali di McNeel" qui sotto). Per arrivarci servono file salvati da Rhino 8
 reale (cartella `tests/rhino8_files/`) e il controllo in Rhino 8 dei file che
 produciamo.
 
@@ -30,34 +32,75 @@ Tutti i file di Rhino 6, 7 e 8 risultano identici.
 
 | Categoria | Lettura | Scrittura v8 | Andata/ritorno | Rhino 8 reale | Cosa confronta il test | Note |
 |---|---|---|---|---|---|---|
-| **NURBS**: curve (NURBS, linee, archi, polilinee, policurve) | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati, bounding box, attributi | Policurve di Rhino 1: 🟠 D-004 |
+| **NURBS**: curve (NURBS, linee, archi, polilinee, policurve) | 🟡 | 🟡 | 🟡 | 🟢 | bytes serializzati, bounding box, attributi | Policurve di Rhino 1: 🟠 D-004. File di Rhino 8 di McNeel: curve NURBS, archi, polilinee. |
 | **NURBS**: superfici (NURBS, rivoluzione, piane) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | |
-| **B-rep** (polisuperfici, superfici tagliate) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | B-rep di Rhino 3: 🟠 D-005. File reali di Rhino 5 (MHD287, MHD278: 162 B-rep, 3172 facce con mesh di rendering): 0 differenze, vedi "File reali di terzi" |
-| Estrusioni (ON_Extrusion) | 🟡 | 🟡 | 🟡 | ⬜ | come sopra | |
-| **SubD** | 🟡 | 🟡 | 🟡 | ⬜ | hash geometrico e topologico SubD | 15 oggetti da file Rhino 7 e 8 |
-| **Mesh** | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati, attributi | Colori per vertice non verificati a parte. File reale di Rhino 5 (lion face 25 mm pendant: 3 mesh, 1,17 milioni di facce): 0 differenze, normali e coordinate texture conservate |
-| Punti e nuvole di punti | 🟡 | 🟡 | 🟡 | ⬜ | come curve | |
-| **Blocchi** (definizioni e istanze) | 🟡 | 🟡 | 🟡 | ⬜ | definizione: nome, tipo, numero oggetti; istanza: bytes | Un solo file d'esempio (Rhino 4). Blocchi collegati e annidati non testati |
-| **Livelli** | 🟡 | 🟡 | 🟡 | ⬜ | percorso completo, colore, colore di stampa, spessore di stampa, visibile, bloccato, tipo di linea | Colori per viewport e sezioni non confrontati |
-| **Materiali** | 🟡 | 🟡 | 🟡 | ⬜ | nome, diffuso, speculare, lucentezza, trasparenza, riflettivita', IOR, emissione, valori PBR, texture, collegamento al render content | Render content di Rhino 8 (0.10): conservati e confrontati (tipo, nome, XML); i materiali modificati in Kurva3D aggiornano il render content collegato (test "Render content", D-068). Materiali PBR creati da Kurva3D (SetMaterial PBR=Yes, 0.15): metallo, rugosita' e colore base riletti identici (test "SetMaterial_PBR"). Nessun file d'esempio con materiali PBR di Rhino: servono file di Rhino 8 reale. Texture di Kurva3D (0.8): materiale ON_Material con texture bitmap, immagine incorporata (ON_EmbeddedFile), mappatura (ON_TextureMapping) sul canale 1 degli attributi: salvataggio e rilettura testati tra Kurva3D e openNURBS (test "Texture"); **non ancora aperti in Rhino 8 reale** (da verificare: Rhino crea un materiale personalizzato dal materiale semplice e legge la mappatura associata all'id ON_UniversalRenderEngineId) |
-| **Annotazioni** (testo, quote, leader, punti di testo) | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati | Quote di Rhino 4/5: 🟠 D-006. Creazione con Text, Dim*, Leader, Centermark: testata (salva e rilegge identico), disegno nelle viste semplificato D-028 |
-| Stili di quota | 🟡 | 🟡 | 🟡 | ⬜ | nome, altezza testo, frecce, scala | Solo alcuni campi |
+| **B-rep** (polisuperfici, superfici tagliate) | 🟡 | 🟡 | 🟡 | 🟢 | come sopra | B-rep di Rhino 3: 🟠 D-005. File reali di Rhino 5 (MHD287, MHD278: 162 B-rep, 3172 facce con mesh di rendering): 0 differenze, vedi "File reali di terzi". File di Rhino 8 di McNeel: B-rep (anche con mesh di rendering e decalcomanie). |
+| Estrusioni (ON_Extrusion) | 🟡 | 🟡 | 🟡 | 🟢 | come sopra | File di Rhino 8 di McNeel: 11 estrusioni. |
+| **SubD** | 🟡 | 🟡 | 🟡 | 🟢 | hash geometrico e topologico SubD | 15 oggetti da file Rhino 7 e 8. File di Rhino 8 di McNeel: 3 SubD (anche con pieghe e texture); subduv.3dm e posteffects.3dm sono di Rhino 9 e non contano. |
+| **Mesh** | 🟡 | 🟡 | 🟡 | 🟢 | bytes serializzati, attributi | Colori per vertice non verificati a parte. File reale di Rhino 5 (lion face 25 mm pendant: 3 mesh, 1,17 milioni di facce): 0 differenze, normali e coordinate texture conservate. File di Rhino 8 di McNeel: mesh semplice e con texture. |
+| Punti e nuvole di punti | 🟡 | 🟡 | 🟡 | 🟢 | come curve | File di Rhino 8 di McNeel: 8 punti, 1 nuvola. |
+| **Blocchi** (definizioni e istanze) | 🟡 | 🟡 | 🟡 | 🟢 | definizione: nome, tipo, numero oggetti; istanza: bytes | Un solo file d'esempio (Rhino 4). Blocchi collegati e annidati non testati. File di Rhino 8 di McNeel: 2 definizioni, 4 istanze; non annidati, non collegati. |
+| **Livelli** | 🟡 | 🟡 | 🟡 | 🟢 | percorso completo, colore, colore di stampa, spessore di stampa, visibile, bloccato, tipo di linea | Colori per viewport e sezioni non confrontati. File di Rhino 8 di McNeel: livelli dei 12 file. |
+| **Materiali** | 🟡 | 🟡 | 🟡 | 🟢 | nome, diffuso, speculare, lucentezza, trasparenza, riflettivita', IOR, emissione, valori PBR, texture, collegamento al render content | Render content di Rhino 8 (0.10): conservati e confrontati (tipo, nome, XML); i materiali modificati in Kurva3D aggiornano il render content collegato (test "Render content", D-068). Materiali PBR creati da Kurva3D (SetMaterial PBR=Yes, 0.15): metallo, rugosita' e colore base riletti identici (test "SetMaterial_PBR"). Nessun file d'esempio con materiali PBR di Rhino: servono file di Rhino 8 reale. Texture di Kurva3D (0.8): materiale ON_Material con texture bitmap, immagine incorporata (ON_EmbeddedFile), mappatura (ON_TextureMapping) sul canale 1 degli attributi: salvataggio e rilettura testati tra Kurva3D e openNURBS (test "Texture"); **non ancora aperti in Rhino 8 reale** (da verificare: Rhino crea un materiale personalizzato dal materiale semplice e legge la mappatura associata all'id ON_UniversalRenderEngineId). File di Rhino 8 di McNeel: materiali semplici e render content; nessun PBR. |
+| **Annotazioni** (testo, quote, leader, punti di testo) | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati | Quote di Rhino 4/5: 🟠 D-006. Creazione con Text, Dim*, Leader, Centermark: testata (salva e rilegge identico), disegno nelle viste semplificato D-028. File di Rhino 8 di McNeel: solo 2 testi e 1 punto di testo letti identici (🟢 parziale); quote, direttrici e retini di Rhino 8 non provati. |
+| Stili di quota | 🟡 | 🟡 | 🟡 | 🟢 | nome, altezza testo, frecce, scala | Solo alcuni campi. File di Rhino 8 di McNeel: 4 stili (tabella). |
 | Retini e motivi retino | 🟡 | 🟡 | 🟡 | ⬜ | bytes / nome | |
-| Tipi di linea | 🟡 | 🟡 | 🟡 | ⬜ | nome, segmenti, lunghezza motivo | |
-| Gruppi | 🟡 | 🟡 | 🟡 | ⬜ | nome | |
+| Tipi di linea | 🟡 | 🟡 | 🟡 | 🟢 | nome, segmenti, lunghezza motivo | File di Rhino 8 di McNeel: 6 tipi di linea. |
+| Gruppi | 🟡 | 🟡 | 🟡 | 🟢 | nome | File di Rhino 8 di McNeel: 7 gruppi. |
 | Piani di sezione (clipping) | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati | Da file Rhino 8. Creati da ClippingPlane (0.10): piano, estensione, viste in cui sono attivi; salvataggio e rilettura testati; **direzione del taglio non ancora confrontata con Rhino 8 reale** (D-061) |
-| Luci | 🟡 | 🟡 | 🟡 | ⬜ | bytes serializzati | Create da PointLight, DirectionalLight, SpotLight, RectangularLight (0.12): ON_Light del .3dm. Sole, cielo e piano di terra nelle impostazioni di rendering (ON_3dmRenderSettings): salvataggio e rilettura testati (test "Rendering"); **da aprire in Rhino 8 reale** |
+| Luci | 🟡 | 🟡 | 🟡 | 🟢 | bytes serializzati (dal 13/12/2026: prima lo strumento di confronto saltava la tabella delle luci, vedi D-007) | Create da PointLight, DirectionalLight, SpotLight, RectangularLight (0.12): ON_Light del .3dm. Sole, cielo e piano di terra nelle impostazioni di rendering (ON_3dmRenderSettings): salvataggio e rilettura testati (test "Rendering"); **da aprire in Rhino 8 reale**. File di Rhino 8 di McNeel: 1 luce (light.3dm). |
 | Viste con nome, unità, tolleranza | 🟡 | 🟡 | 🟡 | ⬜ | nome, posizione e direzione della camera, proiezione; CPlane con nome (origine, normale); unità, tolleranza assoluta |  NamedView e NamedCPlane (0.10) scrivono nelle stesse tabelle di Rhino (m_named_views, m_named_cplanes): nome, camera e piano testati in salvataggio e rilettura. Le viste delle finestre si salvano nel file e si rileggono all'apertura (viste con lo stesso nome) |
 | Tavole e dettagli (layout) | 🟡 | 🟡 | 🟡 | ⬜ | nome e formato delle tavole, oggetti nello spazio pagina | Create da Layout/Detail (0.11): vista di tipo pagina con dimensioni in mm, ON_DetailView con vista, scala e bordo, oggetti con spazio pagina e id della tavola; salvataggio e rilettura testati (test "Tavole_e_PDF"); **da aprire in Rhino 8 reale** |
 | Istantanee (Snapshots) | 🔴 | 🔴 | 🔴 | ⬜ | — | Formato proprio di Kurva3D in una stringa del documento: Rhino non le vede e Kurva3D non legge quelle di Rhino (D-061) |
-| Mappature delle texture | 🟡 | 🟡 | 🟡 | ⬜ | tipo di mappatura, canale dell'oggetto | Create da ApplyTexture e Apply*Mapping (0.8) |
-| Testo utente (oggetti, livelli, documento) | 🟡 | 🟡 | 🟡 | ⬜ | chiavi e valori | SetUserText, SetDocumentUserText (0.10) |
+| Mappature delle texture | 🟡 | 🟡 | 🟡 | 🟢 | tipo di mappatura, canale dell'oggetto | Create da ApplyTexture e Apply*Mapping (0.8). File di Rhino 8 di McNeel: 1 mappatura (subd.3dm). |
+| Testo utente (oggetti, livelli, documento) | 🟡 | 🟡 | 🟡 | 🟢 | chiavi e valori | SetUserText, SetDocumentUserText (0.10). File di Rhino 8 di McNeel: oggetti e documento. |
 | Cronologia (record di Rhino) | 🟡 | 🟡 | 🟡 | ⬜ | contenuto serializzato dei record | Conservata cosi' com'e'; Kurva3D non la usa e salva la propria (D-065) |
-| File incorporati | 🟡 | 🟡 | 🟡 | ⬜ | nome e contenuto (SHA-1) | Immagini delle texture (ApplyTexture), percorso assoluto come Rhino |
+| File incorporati | 🟡 | 🟡 | 🟡 | 🟢 | nome e contenuto (SHA-1) | Immagini delle texture (ApplyTexture), percorso assoluto come Rhino. File di Rhino 8 di McNeel: immagini delle texture. |
 | Dati propri di Kurva3D nel testo utente (modificatori di mesh, decalcomanie, stili di sezione, selezioni con nome, stati dei livelli) | 🟡 | 🟡 | 🟡 | ⬜ | conservati come testo utente di oggetti e documento | Rhino 8 li conserva come testo ma non li usa: non vede Displacement, Decal, stili di sezione e stati dei livelli di Kurva3D, e Kurva3D non legge quelli di Rhino (D-076, D-078, D-079) |
-| Render content (materiali, ambienti, texture di Rhino 8) | 🟡 | 🟡 | 🟡 | ⬜ | tipo, nome, XML (attributi in ordine) | 3 file d'esempio di Rhino 4, 5, 7 (D-068) |
+| Render content (materiali, ambienti, texture di Rhino 8) | 🟡 | 🟡 | 🟡 | 🟢 | tipo, nome, XML (attributi in ordine) | 3 file d'esempio di Rhino 4, 5, 7 (D-068). File di Rhino 8 di McNeel: render content dei 12 file. |
 | Gruppi, colore e spessore di stampa degli oggetti, spazio pagina | 🟡 | 🟡 | 🟡 | ⬜ | per oggetto | |
 | Sole, piano di terra, cielo | 🟡 | 🟡 | 🟡 | ⬜ | acceso, azimut, altezza, quota | |
+
+## File di Rhino 8 ufficiali di McNeel (13/12/2026)
+
+Fonte: i file di prova del repository ufficiale **mcneel/rhino3dm** (licenza MIT,
+cartella `tests/models` e `tests/DotNetTester`, commit 0fee4d8 del 09/12/2026). Si
+scaricano con `git clone https://github.com/mcneel/rhino3dm` e si provano con
+`cmake -DKURVA3D_REAL_3DM_DIR=<cartella>`. Non sono copiati nel repository.
+
+Versione controllata nell'intestazione di ogni file: **12 file di Rhino 8**
+(archivio 80), 3 di Rhino 9 (layouts, posteffects, subduv: non contano per Rhino 8),
+1 salvato da Rhino 8 in formato Rhino 7 (test_in).
+
+| File (Rhino 8) | Contenuto | Andata e ritorno | Salvato da kurva3d | Aperto in kurva3d |
+|---|---|---|---|---|
+| blocks | 1 definizione (4 oggetti), 2 istanze, B-rep, estrusioni, curva | 0 differenze | 0 differenze | ✔ |
+| file3dm_stuff | punti, nuvola, curve NURBS/arco/polilinea, B-rep, estrusioni, blocco, 2 materiali, 6 tipi di linea, 2 gruppi, 9 motivi retino, 2 viste con nome, file incorporato, testo utente del documento | 0 | 0 | ✔ |
+| groups | 5 gruppi, B-rep, 5 estrusioni | 0 | 0 | ✔ |
+| light | 1 luce | 0 | 0 | ✔ |
+| mesh | mesh | 0 | 0 | ✔ |
+| meshWithTexture | mesh con materiale e texture | 0 | 0 | ✔ |
+| object_UserStrings | estrusione con testo utente | 0 | 0 | ✔ |
+| sphereDecals | B-rep con decalcomanie, 2 file incorporati | 0 | 0 | ✔ |
+| subd | SubD con materiale, texture e mappatura | 0 | 0 | ✔ (texture visibile) |
+| subdBox | SubD | 0 | 0 | ✔ |
+| subd_creases | SubD con pieghe (file senza "creato da") | 0 | 0 | ✔ |
+| textEntities_r8 | 2 testi, 1 punto di testo | 0 | 0 | ✔ dopo la correzione dello Zoom estensione (vedi sotto) |
+
+Anche i 3 file di Rhino 9 e test_in si leggono e tornano con 0 differenze.
+
+Problemi trovati e corretti in questa prova:
+- lo strumento di confronto (`ModelCompare`, `3dm-info`) non guardava la tabella delle
+  luci di openNURBS (RenderLight): le luci non erano mai state confrontate. Ora lo sono;
+  l'indice della luce nella tabella (dato di runtime) non conta;
+- in `kurva3d`, senza le misure dei caratteri (font mancante) i testi non avevano
+  ingombro: Zoom estensione li ignorava. Ora l'ingombro si stima dal testo.
+
+Cosa **non** e' ancora verificato con Rhino 8 reale: aprire in Rhino 8 i file scritti
+da Kurva3D (manca Rhino 8 qui: e' l'ultimo passo per arrivare a ✅); quote, direttrici
+e retini; blocchi annidati e collegati; materiali PBR; tavole di Rhino 8 (l'unico file
+con tavole e' di Rhino 9); piani di sezione; cronologia di Rhino 8; superfici NURBS non
+tagliate come oggetti a se'; il confronto delle viste delle finestre (D-007).
 
 ## File reali di terzi (12/12/2026)
 
