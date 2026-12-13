@@ -231,13 +231,16 @@ ModelSummary Document3dm::Summarize() const {
   s.createdBy = ToUtf8(m.m_properties.m_Application.m_application_name);
   s.lastEditedBy = ToUtf8(m.m_properties.m_RevisionHistory.m_sLastEditedBy);
 
-  ONX_ModelComponentIterator it(m, ON_ModelComponent::Type::ModelGeometry);
-  for (const ON_ModelComponent* c = it.FirstComponent(); c; c = it.NextComponent()) {
-    const auto* mgc = ON_ModelGeometryComponent::Cast(c);
-    if (!mgc) continue;
-    const ON_Geometry* g = mgc->Geometry(nullptr);
-    s.counts[ClassifyGeometry(g)]++;
-    if (g) s.geometryClasses[g->ClassId()->ClassName()]++;
+  // Le luci stanno nella tabella RenderLight, separata dagli oggetti geometrici.
+  for (auto type : {ON_ModelComponent::Type::ModelGeometry, ON_ModelComponent::Type::RenderLight}) {
+    ONX_ModelComponentIterator it(m, type);
+    for (const ON_ModelComponent* c = it.FirstComponent(); c; c = it.NextComponent()) {
+      const auto* mgc = ON_ModelGeometryComponent::Cast(c);
+      if (!mgc) continue;
+      const ON_Geometry* g = mgc->Geometry(nullptr);
+      s.counts[ClassifyGeometry(g)]++;
+      if (g) s.geometryClasses[g->ClassId()->ClassName()]++;
+    }
   }
   auto table = [&](ON_ModelComponent::Type t, Category c) {
     s.counts[c] = static_cast<int>(m.ActiveComponentCount(t));

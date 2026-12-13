@@ -54,7 +54,12 @@ dinamicamente come ora.
 9. **Compatibilità dichiarata.** Puoi scrivere "compatibile con i file .3dm
    di Rhino 8" (uso descrittivo), ma senza loghi di Rhino/McNeel e senza far
    pensare a un prodotto ufficiale. Prima di dichiararla, va verificata su
-   file veri di Rhino 8 (vedi `COMPATIBILITA.md`).
+   file veri di Rhino 8 (vedi `COMPATIBILITA.md`). **Stato al 13/12/2026:** 12 file
+   salvati da Rhino 8 (file di prova ufficiali di McNeel) si leggono e si risalvano
+   senza differenze; non e' ancora stato provato ad aprire in Rhino 8 i file scritti
+   da Kurva3D, e quote, blocchi annidati, materiali PBR e tavole di Rhino 8 non sono
+   provati. Fino ad allora conviene scrivere "legge e scrive file .3dm (formato
+   Rhino 8)" e non "pienamente compatibile".
 
 ## Da decidere (posso implementarlo io)
 

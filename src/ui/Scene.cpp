@@ -322,6 +322,26 @@ void Scene::AddGeometry(const ON_Geometry* g, DisplayObject& d, const std::strin
   } else if (const auto* an = ON_Annotation::Cast(g)) {
     AnnotationDisplay ad;
     BuildAnnotationDisplay(Source(), *an, ad);
+    // Senza le misure dei caratteri (font non installato, o testo mai impaginato)
+    // openNURBS non da' l'ingombro dei testi: lo si stima da linee ed etichette,
+    // altrimenti Zoom estensione e la selezione a finestra ignorano il testo.
+    if (!d.bbox.IsValid()) {
+      for (const auto& w : ad.wires)
+        for (const auto& p : w) d.bbox.Set(p, true);
+      for (const auto& l : ad.labels) {
+        size_t cols = 0, cur = 0, lines = 1;
+        for (char ch : l.text) {
+          if (ch == '\n') { cols = std::max(cols, cur); cur = 0; lines++; }
+          else if ((static_cast<unsigned char>(ch) & 0xC0) != 0x80) cur++;  // caratteri UTF-8
+        }
+        cols = std::max(cols, cur);
+        const double w = 0.6 * l.height * double(cols);
+        const double x0 = l.halign == 1 ? -0.5 * w : l.halign == 2 ? -w : 0.0;
+        const double y0 = -1.6 * l.height * double(lines - 1), y1 = l.height;
+        for (double x : {x0, x0 + w})
+          for (double y : {y0, y1}) d.bbox.Set(l.origin + l.xdir * x + l.ydir * y, true);
+      }
+    }
     for (auto& w : ad.wires) {
       d.snapPoints.push_back({w.front(), SnapKind::End});
       d.wires.push_back(std::move(w));
