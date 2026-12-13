@@ -17,3 +17,10 @@ _SelNone
 _Cylinder 130,10,0 8 20
 -_Layer _Current Default
 _SelNone
+; Materiali PBR (Physically Based) creati da Kurva3D
+_Sphere 160,10,10 10
+_SelLast _SetMaterial PBR=Yes BaseColor=212,175,55 Metallic=1 Roughness=0.25 Name=Oro_PBR
+_SelNone
+_Sphere 190,10,10 10
+_SelLast _SetMaterial PBR=Yes BaseColor=30,90,200 Metallic=0 Roughness=0.8 Name=Plastica_PBR
+_SelNone
