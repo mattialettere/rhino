@@ -1,1 +1,2 @@
 tools/ai-train/system_prompt.txt -text
+tools/ai-train/parts_system_prompt.txt -text
